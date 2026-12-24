@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Motorklang</title>
+<meta name="claude:search" content="Motorsound-Simulator für Elektroautos. Man wählt einen Motor vom V8 bis zum V-Twin, startet ihn und fährt ihn mit Gas- und Bremspedal Probe oder lässt ihn vom Bewegungs- und GPS-Sensor des Telefons steuern. Großer Drehzahlmesser auf rotem Grund. Engine sound simulator, exhaust sound generator.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Motorklang">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%23a5141c'/%3E%3Cpath d='M32 36L50 18' stroke='%23fff' stroke-width='7'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#a5141c,#2a070a);--deep:light-dark(#7d0c13,#3f0d12);--ink:light-dark(#fff6ea,#f3dccb);--face:light-dark(#fbf3e4,#150405);--num:light-dark(#1d1210,#f3dccb);--hot:light-dark(#d0121c,#ff4a3d);--needle:light-dark(#d0121c,#ff4a3d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "DIN Alternate","Avenir Next",Bahnschrift,"Segoe UI",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+main{max-width:1080px;margin:auto;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(32px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));display:grid;gap:22px}
+h1{font-size:26px;line-height:1.05;margin:0}h2{font-size:22px;line-height:1.1;margin:0 0 12px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+button,select{font:inherit;color:inherit;min-height:48px;border:0;border-radius:10px;background:var(--deep);padding:8px 16px;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.seg{display:flex;background:var(--deep);border-radius:10px;padding:3px}.seg button{min-height:44px;flex:1 0 auto;padding:6px 14px;border-radius:8px}
+[aria-pressed=true]{background:var(--ink)!important;color:light-dark(#7d0c13,#2a070a)!important}
+#dial{display:block;width:min(100%,62vh,470px);margin:auto}
+#dial text{font-family:"DIN Condensed","DIN Alternate","Avenir Next Condensed",Bahnschrift,sans-serif;fill:var(--num);text-anchor:middle}
+#go{width:100%;min-height:64px;font-size:23px;background:var(--ink);color:light-dark(#7d0c13,#2a070a)}
+#ped{display:grid;grid-template-columns:1fr 1.6fr;gap:12px}
+#ped button{min-height:104px;font-size:22px;touch-action:none;-webkit-touch-callout:none}#ped .on{background:var(--ink);color:light-dark(#7d0c13,#2a070a)}
+#sens{display:grid;gap:6px;margin:0}#sens div{display:flex;justify-content:space-between;gap:14px;border-bottom:1px solid color-mix(in srgb,var(--ink) 28%,transparent);padding:7px 0}#sens dd{margin:0;text-align:right}
+#msg{margin:0;padding:12px 14px;background:var(--face);color:var(--num);border-radius:10px}[hidden]{display:none!important}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}@media(max-width:520px){#list button:last-child{grid-column:1/-1}}@media(min-width:521px){#list{grid-template-columns:repeat(3,1fr)}}
+#list button{text-align:left;padding:12px 14px;line-height:1.25}#list b{display:block;font-size:18px}#list span{font-size:14px}
+.set{display:grid;gap:14px}label{display:grid;gap:2px}label.c{display:flex;gap:12px;align-items:center;min-height:44px}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--ink)}input[type=checkbox]{width:26px;height:26px;flex:none;accent-color:var(--ink)}
+details{border-top:1px solid color-mix(in srgb,var(--ink) 28%,transparent)}summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-size:18px}details p,details li{max-width:66ch}details ol{padding-left:22px}
+small{font-size:14px}
+@media(min-width:800px){.two{display:grid;grid-template-columns:1.1fr 1fr;gap:36px;align-items:center}}.col{display:grid;gap:14px}
+.two{display:grid;gap:18px}
+@media(min-width:800px){.two{gap:36px}}
+</style></head><body><main>
+<header><h1>Motorklang</h1><div class="seg" role="group" aria-label="Steuerung"><button id="mDemo" aria-pressed="true">Probelauf</button><button id="mDrive" aria-pressed="false">Fahrt</button></div></header>
+<section class="two">
+<svg id="dial" viewBox="0 0 400 400" role="img" aria-label="Drehzahlmesser"><circle cx="200" cy="200" r="196" fill="var(--deep)"/><circle cx="200" cy="200" r="184" fill="var(--face)"/><g id="ticks"></g>
+<text id="gear" x="200" y="150" font-size="70">N</text><text id="kmh" x="200" y="316" font-size="58">0</text><text x="200" y="338" font-size="18">km/h, geschätzt</text>
+<g id="needle"><path d="M196 226L198.600 44h2.800L204 226z" fill="var(--needle)"/></g><circle cx="200" cy="200" r="17" fill="var(--num)"/><text x="200" y="248" font-size="17">1000 U/min</text></svg>
+<div class="col">
+<p id="msg" role="status" hidden></p>
+<button id="go">Motor starten</button>
+<div id="ped"><button id="brake">Bremse</button><button id="gas">Gas</button></div>
+<dl id="sens" hidden><div><dt>GPS</dt><dd id="sG">wartet auf Start</dd></div><div><dt>Bewegungssensor</dt><dd id="sM">wartet auf Start</dd></div><div><dt>Fahrtrichtung</dt><dd id="sD">wird beim Fahren gelernt</dd></div></dl>
+</div></section>
+<section><h2>Motor</h2><div id="list"></div></section>
+<section class="two" style="align-items:start"><div class="set"><h2 style="margin:0">Abstimmung</h2>
+<label>Lautstärke<input type="range" id="vol" min="0" max="1" step=".01"></label>
+<label>Auspuffklappe, zu bis offen<input type="range" id="valve" min="0" max="1" step=".01"></label>
+<label>Knallen beim Gaswegnehmen<input type="range" id="pops" min="0" max="1" step=".01"></label>
+<label>Ansprechen auf Beschleunigung<input type="range" id="sensi" min="0" max="1" step=".01"></label></div>
+<div class="set"><h2 style="margin:0">Schaltpunkte</h2><div class="seg" id="style" role="group" aria-label="Schaltpunkte"><button data-s="ruhig">Ruhig</button><button data-s="sport">Sport</button><button data-s="rennen">Rennen</button></div>
+<label class="c"><input type="checkbox" id="mix"><span>Mit Musik mischen<br><small>Ausgeschaltet unterbricht der Motorklang andere Musik. Eingeschaltet kann der Stummschalter des iPhone ihn abschalten.</small></span></label>
+<label class="c"><input type="checkbox" id="flip"><span>Fahrtrichtung umkehren<br><small>Nur nötig, wenn der Motor beim Bremsen hochdreht.</small></span></label>
+<button id="again">Fahrtrichtung neu lernen</button></div></section>
+<section><details><summary>Klang ins Auto bringen</summary><ol><li>iPhone per USB-Kabel (CarPlay) oder Bluetooth verbinden. Das Kabel ist besser: Bluetooth verzögert den Klang oft spürbar.</li><li>Im Auto das iPhone als Medienquelle wählen und die Lautstärke zuerst niedrig stellen.</li><li>iPhone fest in eine Halterung setzen, Display zum Fahrer.</li><li>Vor dem Losfahren „Fahrt“ wählen, den Motor starten und beide Sensorfragen erlauben.</li><li>Nach einigen Malen Beschleunigen und Bremsen kennt die App die Fahrtrichtung.</li></ol></details>
+<details><summary>Sicherheit und Grenzen</summary><p>Alles vor der Fahrt einstellen, während der Fahrt nicht bedienen. Martinshorn und Warntöne des Autos müssen hörbar bleiben. Das angezeigte Tempo ist geschätzt und ersetzt nicht den Tacho.</p><p>Die Seite muss sichtbar bleiben. Bei gesperrtem Display oder in einer anderen App stoppt das iPhone die Sensoren. Die App hält das Display deshalb wach.</p><p>Standort und Bewegungsdaten bleiben auf dem iPhone. Die App speichert nur Ihre Einstellungen.</p></details></section>
+</main>
+<script src="engine.js"></script><script src="drive.js"></script><script src="app.js"></script>
+</body></html>
